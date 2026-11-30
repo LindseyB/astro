@@ -5,6 +5,7 @@ from datetime import date, datetime, timedelta
 from collections.abc import Mapping, Sequence
 
 MAX_BIRTH_AGE_YEARS = 150
+MAX_QUESTION_LENGTH = 500
 
 
 def _decimal_to_astro_coord(value: str, is_latitude: bool) -> str:

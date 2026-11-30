@@ -205,12 +205,12 @@ def stream_chart_analysis() -> ResponseReturnValue:
                 yield f"data: {json.dumps({'done': True})}\n\n"
             except Exception as e:
                 logger.error("Error in stream_chart_analysis: %s", e)
-                yield f"data: {json.dumps({'error': str(e)})}\n\n"
+                yield f"data: {json.dumps({'error': 'Something went wrong. Please try again.'})}\n\n"
 
         return Response(stream_with_context(generate()), mimetype='text/event-stream')
     except Exception as e:
         logger.error("ERROR in /stream-chart-analysis route: %s: %s", type(e).__name__, str(e))
-        return jsonify({'error': str(e)}), 500
+        return jsonify({'error': 'Something went wrong. Please try again.'}), 500
 
 
 @chart_bp.route('/full-chart', methods=['POST'])
@@ -314,12 +314,12 @@ def stream_full_chart_analysis() -> ResponseReturnValue:
                 yield f"data: {json.dumps({'done': True})}\n\n"
             except Exception as e:
                 logger.error("Error in stream_full_chart_analysis: %s", e)
-                yield f"data: {json.dumps({'error': str(e)})}\n\n"
+                yield f"data: {json.dumps({'error': 'Something went wrong. Please try again.'})}\n\n"
 
         return Response(stream_with_context(generate()), mimetype='text/event-stream')
     except Exception as e:
         logger.error("ERROR in /stream-full-chart-analysis route: %s: %s", type(e).__name__, str(e))
-        return jsonify({'error': str(e)}), 500
+        return jsonify({'error': 'Something went wrong. Please try again.'}), 500
 
 
 @chart_bp.route('/live-mas', methods=['POST'])
@@ -429,9 +429,9 @@ def stream_live_mas_analysis() -> ResponseReturnValue:
                 yield f"data: {json.dumps({'done': True})}\n\n"
             except Exception as e:
                 logger.error("Error in stream_live_mas_analysis: %s", e)
-                yield f"data: {json.dumps({'error': str(e)})}\n\n"
+                yield f"data: {json.dumps({'error': 'Something went wrong. Please try again.'})}\n\n"
 
         return Response(stream_with_context(generate()), mimetype='text/event-stream')
     except Exception as e:
         logger.error("ERROR in /stream-live-mas-analysis route: %s: %s", type(e).__name__, str(e))
-        return jsonify({'error': str(e)}), 500
+        return jsonify({'error': 'Something went wrong. Please try again.'}), 500

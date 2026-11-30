@@ -11,7 +11,7 @@ from calculations import stream_calculate_ask_anything
 from config import logger
 from personality import DEFAULT_PERSONALITY, normalize_personality
 from route_helpers import _missing_field_response, _require_ai_client
-from validation import _format_birth_date_for_calculations, _normalize_birth_inputs
+from validation import MAX_QUESTION_LENGTH, _format_birth_date_for_calculations, _normalize_birth_inputs
 
 
 ask_bp = Blueprint('ask', __name__)
@@ -24,6 +24,11 @@ def ask_anything() -> ResponseReturnValue:
 
     if not question:
         return _missing_field_response('/ask-anything', 'question_prompt', "Please enter a question before using Ask Anything mode.")
+    if len(question) > MAX_QUESTION_LENGTH:
+        return _missing_field_response(
+            '/ask-anything', 'question_prompt',
+            f"Please keep your question under {MAX_QUESTION_LENGTH} characters.",
+        )
 
     birth_date_html = request.form.get('birth_date', '').strip()
     birth_time = request.form.get('birth_time', '').strip()
@@ -94,6 +99,8 @@ def stream_ask_anything() -> ResponseReturnValue:
 
         if not question:
             return jsonify({'error': 'Missing required field: question'}), 400
+        if len(question) > MAX_QUESTION_LENGTH:
+            return jsonify({'error': f'Question must be {MAX_QUESTION_LENGTH} characters or fewer'}), 400
 
         required_fields = {
             'birth_date': birth_date,
