@@ -10,7 +10,7 @@ on:
 
 jobs:
   test:
-    # Pinned: ubuntu-latest moved to 26.04, which has no Python 3.10 builds.
+    # Pinned: ubuntu-latest moved to 26.04, which has no Python 3.10.18 build.
     runs-on: ubuntu-24.04
     
     steps:
