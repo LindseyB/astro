@@ -38,7 +38,7 @@ export ANTHROPIC_TOKEN="your-api-key-here"
 python main.py
 ```
 
-The environment will automatically set up Python 3.10 and install all dependencies. The app will be available on port 5000 with automatic port forwarding.
+The environment will automatically set up Python 3.11 and install all dependencies. The app will be available on port 5000 with automatic port forwarding.
 
 ### Option 2: Local Setup
 
