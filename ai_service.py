@@ -5,19 +5,75 @@ import os
 import json
 import re
 from collections.abc import Iterator
-from typing import TypedDict, cast
+from typing import Any, TypedDict, cast
 
 from anthropic import Anthropic
+from anthropic.types import TextBlockParam
 from config import logger
 from prompt_templates import load_prompt_template, load_prompt_text
 
 # Client setup for Anthropic API
 token = os.environ.get("ANTHROPIC_TOKEN")
-model = "claude-haiku-4-5-20251001"
+model = "claude-haiku-5-5"
 MAX_TOKENS = 20000
+# Haiku 5.5 thinks adaptively by default; effort controls how much. Its default
+# is already "medium" but we set it explicitly so the choice is visible.
+DEFAULT_EFFORT = "medium"
 
 # Initialize client as None, will be created when needed
 client: Anthropic | None = None
+
+
+def cached_system(system_content: str) -> list[TextBlockParam]:
+    """
+    Wrap a system prompt in a text block with a prompt-cache breakpoint.
+
+    System prompts are the only part of each request that is identical across
+    users, so that is where the breakpoint goes. The per-request user prompt
+    (chart data, current transits, questions) stays after it, uncached.
+
+    Note: the API silently skips caching when the prefix is shorter than the
+    model's minimum cacheable length (4096 tokens for Haiku 4.5). There is no
+    error, just ``cache_creation_input_tokens == 0`` in the usage logs.
+    """
+    return [{
+        "type": "text",
+        "text": system_content,
+        "cache_control": {"type": "ephemeral"},
+    }]
+
+
+def log_cache_usage(usage: Any, label: str) -> None:
+    """Log prompt-cache hit/miss token counts so cache behavior is observable."""
+    if usage is None:
+        return
+    logger.info(
+        "%s usage: input=%s cache_read=%s cache_write=%s output=%s",
+        label,
+        getattr(usage, "input_tokens", None),
+        getattr(usage, "cache_read_input_tokens", None),
+        getattr(usage, "cache_creation_input_tokens", None),
+        getattr(usage, "output_tokens", None),
+    )
+
+
+def effort_body(effort: str) -> dict[str, Any]:
+    """Request body fragment that sets thinking effort.
+
+    The pinned SDK (anthropic 0.75.0) predates the typed ``output_config``
+    argument, so it's sent through ``extra_body``. Once the SDK is upgraded this
+    can become ``output_config={"effort": ...}`` directly.
+    """
+    return {"output_config": {"effort": effort}}
+
+
+def response_text(response: Any) -> str:
+    """Join the text blocks of a response.
+
+    Haiku 5.5 can return ``thinking`` blocks before the answer, so the first
+    content block isn't guaranteed to be text.
+    """
+    return "".join(block.text for block in response.content if block.type == "text")
 
 
 class SongVerificationResult(TypedDict):
@@ -38,14 +94,13 @@ def get_client() -> Anthropic:
     return client
 
 
-def call_ai_api(system_content: str, user_prompt: str, temperature: float = 1.0) -> str | None:
+def call_ai_api(system_content: str, user_prompt: str) -> str | None:
     """
     Make AI API call with error handling
 
     Args:
         system_content (str): System prompt defining AI personality/role
         user_prompt (str): User message with chart data and request
-        temperature (float): AI creativity level (default 1.0)
 
     Returns:
         str: AI response text or None on error
@@ -56,8 +111,8 @@ def call_ai_api(system_content: str, user_prompt: str, temperature: float = 1.0)
         response = api_client.messages.create(
             model=model,
             max_tokens=MAX_TOKENS,
-            temperature=temperature,
-            system=system_content,
+            extra_body=effort_body(DEFAULT_EFFORT),
+            system=cached_system(system_content),
             messages=[
                 {
                     "role": "user",
@@ -66,12 +121,20 @@ def call_ai_api(system_content: str, user_prompt: str, temperature: float = 1.0)
             ]
         )
 
+        log_cache_usage(response.usage, "AI API")
+
+        if response.stop_reason == "refusal":
+            logger.warning("AI API request was declined (refusal stop reason)")
+            return None
+
+        text = response_text(response)
+
         # Log the response to console
         logger.debug("=== AI API RESPONSE ===")
-        logger.debug(response.content[0].text)
+        logger.debug(text)
         logger.debug("=== END RESPONSE ===")
 
-        return response.content[0].text
+        return text
 
     except Exception as e:
         # Handle various API errors gracefully
@@ -80,14 +143,13 @@ def call_ai_api(system_content: str, user_prompt: str, temperature: float = 1.0)
         return None
 
 
-def stream_ai_api(system_content: str, user_prompt: str, temperature: float = 1.0) -> Iterator[str]:
+def stream_ai_api(system_content: str, user_prompt: str) -> Iterator[str]:
     """
     Make AI API call with streaming response
 
     Args:
         system_content (str): System prompt defining AI personality/role
         user_prompt (str): User message with chart data and request
-        temperature (float): AI creativity level (default 1.0)
 
     Yields:
         str: Chunks of AI response text
@@ -103,8 +165,8 @@ def stream_ai_api(system_content: str, user_prompt: str, temperature: float = 1.
         with api_client.messages.stream(
             model=model,
             max_tokens=MAX_TOKENS,
-            temperature=temperature,
-            system=system_content,
+            extra_body=effort_body(DEFAULT_EFFORT),
+            system=cached_system(system_content),
             messages=[
                 {
                     "role": "user",
@@ -114,6 +176,10 @@ def stream_ai_api(system_content: str, user_prompt: str, temperature: float = 1.
         ) as stream:
             for text in stream.text_stream:
                 yield text
+            final_message = stream.get_final_message()
+            log_cache_usage(final_message.usage, "Streaming AI API")
+            if final_message.stop_reason == "refusal":
+                logger.warning("Streaming AI API request was declined (refusal stop reason)")
 
     except Exception as e:
         # Handle various API errors gracefully
@@ -142,9 +208,11 @@ def verify_song_exists(song_info: str) -> SongVerificationResult:
         api_client = get_client()
         response = api_client.messages.create(
             model=model,
-            max_tokens=int(verification_template.metadata.get('max_tokens', 500)),
-            temperature=float(verification_template.metadata.get('temperature', 0.3)),
-            system=system_content,
+            # Thinking tokens count toward max_tokens, so leave headroom.
+            max_tokens=int(verification_template.metadata.get('max_tokens', 2000)),
+            # A yes/no lookup doesn't need much thinking.
+            extra_body=effort_body("low"),
+            system=cached_system(system_content),
             messages=[
                 {
                     "role": "user",
@@ -153,7 +221,8 @@ def verify_song_exists(song_info: str) -> SongVerificationResult:
             ]
         )
 
-        result_text = response.content[0].text.strip()
+        log_cache_usage(response.usage, "Song verification")
+        result_text = response_text(response).strip()
         logger.debug(f"Verification response: {result_text}")
         
         # Extract JSON if wrapped in markdown code blocks using regex

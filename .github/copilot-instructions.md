@@ -29,7 +29,6 @@ Prompts live in `prompts/` as Markdown files with YAML frontmatter:
 ---
 description: Short human-readable summary
 role: user
-temperature: 0.4
 max_tokens: 500
 ---
 

@@ -1,7 +1,7 @@
 """
 Chart calculation business logic
 """
-from collections.abc import Iterator, Mapping
+from collections.abc import Iterator
 from typing import Any, cast
 
 from flatlib.chart import Chart
@@ -15,13 +15,6 @@ from formatters import format_planets_for_api, format_planets_in_houses_for_prom
 from personality import apply_personality_to_system_prompt, normalize_personality
 from prompt_templates import load_prompt_template, load_prompt_text
 from ai_service import stream_ai_api
-
-
-def _prompt_temperature(metadata: Mapping[str, object]) -> float:
-    value = metadata.get("temperature", 1.0)
-    if isinstance(value, bool):
-        return 1.0
-    return float(value) if isinstance(value, (int, float)) else 1.0
 
 
 def _format_planets_in_houses(planets_in_houses: dict[int, PlanetsInHouse]) -> str:
@@ -109,7 +102,7 @@ def stream_calculate_chart(
 
     # Stream AI response
     try:
-        for chunk in stream_ai_api(system_content, user_prompt, temperature=_prompt_temperature(user_template.metadata)):
+        for chunk in stream_ai_api(system_content, user_prompt):
             yield chunk
     except Exception as e:
         logger.error(f"Error streaming chart calculation: {e}")
@@ -166,7 +159,7 @@ def stream_calculate_live_mas(
 
     # Stream AI response
     try:
-        for chunk in stream_ai_api(system_content, user_prompt, temperature=_prompt_temperature(user_template.metadata)):
+        for chunk in stream_ai_api(system_content, user_prompt):
             yield chunk
     except Exception as e:
         logger.error(f"Error streaming live mas calculation: {e}")
@@ -263,7 +256,7 @@ def stream_calculate_full_chart(
 
     # Stream AI response
     try:
-        for chunk in stream_ai_api(system_content, user_prompt, temperature=_prompt_temperature(user_template.metadata)):
+        for chunk in stream_ai_api(system_content, user_prompt):
             yield chunk
     except Exception as e:
         logger.error(f"Error streaming full chart calculation: {e}")
@@ -315,7 +308,7 @@ def stream_calculate_ask_anything(
     )
 
     try:
-        for chunk in stream_ai_api(system_content, user_prompt, temperature=_prompt_temperature(user_template.metadata)):
+        for chunk in stream_ai_api(system_content, user_prompt):
             yield chunk
     except Exception as e:
         logger.error(f"Error streaming ask-anything response: {e}")
