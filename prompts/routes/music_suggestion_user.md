@@ -1,7 +1,6 @@
 ---
 description: User prompt for chart-based music suggestions
 role: user
-temperature: 0.4
 ---
 
 Based on this astrological chart, recommend ONE perfect song of the following genre: {song_request}. Try to provide _ONLY_ the song title and artist in this exact format:

@@ -1,5 +1,21 @@
 {% extends "base.html" %}
 
+{% block structured_data %}
+<script type="application/ld+json">
+{{ {
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  "name": site_meta.site_name,
+  "url": url_for('chart.index', _external=True),
+  "description": site_meta.meta_description,
+  "applicationCategory": "LifestyleApplication",
+  "operatingSystem": "Any",
+  "image": url_for('static', filename='images/og-image.png', _external=True),
+  "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}
+} | tojson }}
+</script>
+{% endblock %}
+
 {% block extra_scripts %}
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
 {% endblock %}

@@ -2,7 +2,7 @@
 
 from typing import Any
 
-from flask import Flask, Response, render_template, request
+from flask import Flask, Response, render_template, request, url_for
 from werkzeug.exceptions import HTTPException
 
 
@@ -26,6 +26,7 @@ SITE_META = {
     'keywords': 'astrology app, cosmic vibe check, birth chart, horoscope, zodiac signs, sun moon rising, natal astrology, daily astrology',
     'twitter_image_alt': 'Astro Horoscope - Personalized astrological charts with cosmic animations',
     'author': 'Astro Horoscope',
+    'theme_color': '#0b0b1a',
 }
 
 
@@ -45,6 +46,39 @@ app.template_filter('markdown')(markdown_filter)
 app.register_blueprint(chart_bp)
 app.register_blueprint(music_bp)
 app.register_blueprint(ask_bp)
+
+
+# Paths crawlers should skip: POST-only result pages and streaming endpoints.
+ROBOTS_DISALLOW = (
+    '/chart',
+    '/full-chart',
+    '/live-mas',
+    '/ask-anything',
+    '/music-suggestion',
+    '/stream-',
+)
+
+
+@app.route('/robots.txt')
+def robots_txt() -> Response:
+    """Tell crawlers what to index and where the sitemap lives."""
+    lines = ['User-agent: *', 'Allow: /']
+    lines += [f'Disallow: {path}' for path in ROBOTS_DISALLOW]
+    lines += ['', f"Sitemap: {url_for('sitemap_xml', _external=True)}", '']
+    return Response('\n'.join(lines), mimetype='text/plain')
+
+
+@app.route('/sitemap.xml')
+def sitemap_xml() -> Response:
+    """List the publicly indexable pages (just the home page today)."""
+    home = url_for('chart.index', _external=True)
+    xml = (
+        '<?xml version="1.0" encoding="UTF-8"?>\n'
+        '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
+        f'  <url><loc>{home}</loc><changefreq>daily</changefreq><priority>1.0</priority></url>\n'
+        '</urlset>\n'
+    )
+    return Response(xml, mimetype='application/xml')
 
 
 def get_user_ip() -> str:
@@ -98,5 +132,7 @@ def internal_error(e):
 __all__ = [
     'app',
     'get_user_ip',
+    'robots_txt',
+    'sitemap_xml',
     'logger',
 ]

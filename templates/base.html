@@ -4,10 +4,14 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>{% block title %}{{ site_meta.default_title }}{% endblock %}</title>
+    <meta name="robots" content="{% block robots %}index, follow{% endblock %}">
+    <link rel="canonical" href="{% block canonical %}{{ request.base_url }}{% endblock %}">
+    <meta name="theme-color" content="{{ site_meta.theme_color }}">
     
     <!-- Open Graph / Facebook -->
     <meta property="og:type" content="website">
-    <meta property="og:url" content="{{ request.url }}">
+    <meta property="og:url" content="{{ request.base_url }}">
+    <meta property="og:locale" content="en_US">
     <meta property="og:title" content="{% block og_title %}{{ site_meta.default_social_title }}{% endblock %}">
     <meta property="og:description" content="{% block og_description %}{{ site_meta.og_description }}{% endblock %}">
     <meta property="og:image" content="{{ url_for('static', filename='images/og-image.png', _external=True) }}">
@@ -17,7 +21,7 @@
     
     <!-- Twitter -->
     <meta name="twitter:card" content="summary_large_image">
-    <meta name="twitter:url" content="{{ request.url }}">
+    <meta name="twitter:url" content="{{ request.base_url }}">
     <meta name="twitter:title" content="{% block twitter_title %}{{ site_meta.default_social_title }}{% endblock %}">
     <meta name="twitter:description" content="{% block twitter_description %}{{ site_meta.twitter_description }}{% endblock %}">
     <meta name="twitter:image" content="{{ url_for('static', filename='images/twitter-card.png', _external=True) }}">
@@ -49,6 +53,7 @@
         }
       })();
     </script>
+    {% block structured_data %}{% endblock %}
     {% block extra_scripts %}{% endblock %}
 </head>
 <body>

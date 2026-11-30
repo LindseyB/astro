@@ -44,7 +44,7 @@ python run.py        # start dev server (port 8080)
 
 ## Prompt System
 
-Prompts live in `prompts/` as Markdown files with YAML frontmatter (`description`, `role`, `temperature`, `max_tokens`). Bodies use `{placeholder}` syntax for Python `str.format()`. Load them through `prompt_templates.py` — do not inline prompts in Python files.
+Prompts live in `prompts/` as Markdown files with YAML frontmatter (`description`, `role`, `max_tokens`). Bodies use `{placeholder}` syntax for Python `str.format()`. Load them through `prompt_templates.py` — do not inline prompts in Python files.
 
 ## Web Components
 

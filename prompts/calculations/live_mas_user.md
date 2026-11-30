@@ -1,7 +1,6 @@
 ---
 description: User prompt for Taco Bell astrology recommendations
 role: user
-temperature: 0.7
 ---
 
 Create 3-item Taco Bell order for this chart. Output ONLY these 3 lines:

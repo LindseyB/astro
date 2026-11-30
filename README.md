@@ -200,7 +200,6 @@ Use this shape:
 ---
 description: Short human-readable summary
 role: user
-temperature: 0.4
 max_tokens: 500
 ---
 
@@ -211,7 +210,7 @@ Notes:
 
 - `description` is for humans reading the repo.
 - `role` is typically `user` or `system`.
-- `temperature` and `max_tokens` are optional and only used where the call site reads them.
+- `max_tokens` is optional and only used where the call site reads it. Don't add `temperature`: Claude Haiku 5.5 rejects non-default sampling parameters.
 - Prompt bodies are rendered with Python `str.format(...)`, so placeholders should use `{name}` syntax.
 
 The shared loader lives in `prompt_templates.py`. Current prompt groups are organized by feature area:

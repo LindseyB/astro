@@ -108,11 +108,7 @@ def music_suggestion() -> ResponseReturnValue:
 
         def generate() -> Iterator[str]:
             try:
-                for chunk in ai_service.stream_ai_api(
-                    system_content,
-                    user_prompt,
-                    temperature=user_template.metadata.get('temperature', 1.0),
-                ):
+                for chunk in ai_service.stream_ai_api(system_content, user_prompt):
                     if chunk:
                         yield f"data: {json.dumps({'chunk': chunk})}\n\n"
                 yield f"data: {json.dumps({'done': True})}\n\n"
