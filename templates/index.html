@@ -17,7 +17,7 @@
 {% endblock %}
 
 {% block extra_scripts %}
-<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha384-sHL9NAb7lN7rfvG5lfHpm643Xkcjzp4jFvuavGOndn6pjVqS6ny56CAt3nsEVT4H" crossorigin="anonymous" />
 {% endblock %}
 
 {% block content %}
@@ -295,7 +295,7 @@
     <div class="question-section" id="questionSection" style="display:none;">
       <p class="question-section-heading">Your question</p>
       <div class="field-group">
-        <textarea id="question_prompt" name="question_prompt" placeholder="What do you want to know?" rows="3"></textarea>
+        <textarea id="question_prompt" name="question_prompt" maxlength="500" placeholder="What do you want to know?" rows="3"></textarea>
       </div>
     </div>
   </div>
@@ -322,12 +322,12 @@
 {% endblock %}
 
 {% block page_scripts %}
-<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha384-cxOPjt7s7Iz04uaHJceBmS+qpjv2JkIHNVcuOrM+YHwZOmJGBXI00mdUXEq65HTH" crossorigin="anonymous"></script>
 <script src="{{ url_for('static', filename='js/location-map.js') }}"></script>
 <script src="{{ url_for('static', filename='js/music-genre.js') }}"></script>
 <script src="{{ url_for('static', filename='js/form-persistence.js') }}"></script>
 <!-- LaunchDarkly JS SDK -->
-<script src="https://unpkg.com/launchdarkly-js-client-sdk@3"></script>
+<script src="https://unpkg.com/launchdarkly-js-client-sdk@3.9.7/dist/ldclient.min.js" integrity="sha384-Kf85GMmy3nv7QzxhtzFo3wK/mrV0YMh+o7x2IujIRytm33T1wWbuKvHZ0H0hKgWt" crossorigin="anonymous"></script>
 <script src="{{ url_for('static', filename='js/ld-experiment.js') }}"></script>
 <script src="{{ url_for('static', filename='js/index-page.js') }}"></script>
 {% endblock %}

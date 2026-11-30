@@ -72,9 +72,10 @@
      * Finalize streaming: convert markdown and trigger music suggestion
      */
     function finalizeStream(analysisContainer, streamedContent, streamingIndicator, fullText, chartData) {
-        // Convert markdown to HTML if we have marked.js
-        if (window.marked && fullText) {
-            streamedContent.innerHTML = marked.parse(fullText);
+        // Convert markdown to HTML, sanitized: the text is AI output that a
+        // user's input can steer, so never insert raw parser output.
+        if (window.marked && window.DOMPurify && fullText) {
+            streamedContent.innerHTML = DOMPurify.sanitize(marked.parse(fullText));
         } else {
             streamedContent.textContent = fullText;
         }

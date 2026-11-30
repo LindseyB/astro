@@ -5,13 +5,19 @@ from collections.abc import Mapping
 from typing import Any
 
 import markdown as md
+import nh3
 
 
 def markdown_filter(text: str | None) -> str:
-    """Convert markdown text to HTML"""
+    """Convert markdown text to sanitized HTML.
+
+    The text is AI output, which a user's own input can steer, so raw HTML
+    and unsafe link schemes (javascript:, data:) are stripped before the
+    result is marked safe in templates.
+    """
     if not text:
         return ""
-    return md.markdown(text, extensions=['nl2br'])
+    return nh3.clean(md.markdown(text, extensions=['nl2br']))
 
 
 def prepare_music_genre_text(music_genre: str | None, chart_type: str = "daily") -> str:

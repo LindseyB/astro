@@ -114,7 +114,7 @@ def music_suggestion() -> ResponseReturnValue:
                 yield f"data: {json.dumps({'done': True})}\n\n"
             except Exception as e:
                 logger.error("Error streaming music suggestion: %s", e)
-                yield f"data: {json.dumps({'error': str(e)})}\n\n"
+                yield f"data: {json.dumps({'error': 'Failed to generate music suggestion'})}\n\n"
 
         response = Response(stream_with_context(generate()), mimetype='text/event-stream')
         response.headers['X-Lastfm-Status'] = lastfm_status

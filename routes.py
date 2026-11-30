@@ -15,6 +15,24 @@ from music_routes import music_bp
 
 app = Flask(__name__)
 app.config['SECRET_KEY'] = get_secret_key()
+app.config['SESSION_COOKIE_SAMESITE'] = 'Lax'
+app.config['SESSION_COOKIE_SECURE'] = not IS_DEVELOPMENT
+
+# Headers that don't depend on the page's scripts, so they can't break the UI.
+# A full script-src CSP would need the inline scripts moved out first.
+SECURITY_HEADERS = {
+    'X-Content-Type-Options': 'nosniff',
+    'Referrer-Policy': 'strict-origin-when-cross-origin',
+    'X-Frame-Options': 'DENY',
+    'Content-Security-Policy': "frame-ancestors 'none'; base-uri 'self'; object-src 'none'; form-action 'self'",
+}
+
+
+@app.after_request
+def add_security_headers(response: Response) -> Response:
+    for header, value in SECURITY_HEADERS.items():
+        response.headers.setdefault(header, value)
+    return response
 
 SITE_META = {
     'site_name': 'Astro Horoscope',

@@ -9,7 +9,7 @@ This repository is configured to work with GitHub Codespaces.
 3. Click "Create codespace on main"
 
 The environment will automatically:
-- Install Python 3.10
+- Install Python 3.11
 - Install all dependencies from requirements-dev.txt
 - Set up the Flask development environment
 
@@ -55,7 +55,7 @@ pytest tests/
 
 ## Features
 
-- Python 3.10 (as specified in .python-version)
+- Python 3.11 (as specified in .python-version)
 - All dependencies pre-installed
 - Flask app configured with port forwarding
 - Python extensions and linting pre-configured
